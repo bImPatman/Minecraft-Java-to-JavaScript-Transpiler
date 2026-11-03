@@ -1,6 +1,7 @@
 plugins {
     id 'java'
     id 'application'
+    id "org.teavm" version "0.16.0"
 }
 
 repositories {
@@ -8,7 +9,8 @@ repositories {
 }
 
 dependencies {
-    implementation fileTree(dir: 'Downloads/libraries', include: ['**/*.jar'])
+    implementation fileTree(dir: 'out/libraries', include: ['**/*.jar'])
+    implementation teavm.libs.jsoApis
 }
 
 application {
@@ -26,6 +28,7 @@ tasks.named("jar") {
 
 sourceSets {
     main {
+        java.srcDirs = ['build/java']
         resources {
             srcDirs java.srcDirs
         }
@@ -33,5 +36,51 @@ sourceSets {
 }
 
 processResources {
+    dependsOn 'copyMinecraft'
+    dependsOn 'copyBridges'
     exclude '**/*.java'
 }
+
+teavm {
+    all {
+        mainClass = "com.mojang.rubydung.RubyDung"
+    }
+    js {
+        addedToWebApp = true
+
+        // this is also optional, default value is <project name>.js
+        targetFileName = "game.js"
+    }
+    wasmGC {
+        addedToWebApp = true
+
+        // this is also optional, default value is <project name>.wasm
+        targetFileName = "game.wasm"
+    }
+}
+
+tasks.register('copyMinecraft', Copy) {
+    from 'src/main/java/'
+    into layout.buildDirectory.dir('java/')
+}
+
+tasks.register('copyBridges', Copy) {
+    from 'src/main/patches/'
+    into layout.buildDirectory.dir('java/')
+}
+
+tasks.named('compileJava') {
+    dependsOn 'copyMinecraft'
+    dependsOn 'copyBridges'
+}
+
+/*sourceSets {
+    main {
+        java {
+            srcDirs = ['src/main/java', 'src/shared/java'] // Replaces or adds paths
+        }
+        resources {
+            srcDir 'src/main/custom-resources' // Appends a directory
+        }
+    }
+}*/

@@ -20,19 +20,26 @@ rd-132211 can be decompiled, and then compiled and ran again. If you modify the 
 Javacraft/
 ├── Documentation/ (Contains documentation)
 ├── Run/ (Created when testing a patched jar)
-├── Out/ (Where all output files are stored)
-│   ├── Java/
-│   └── Web/
-│       ├── Javascript/
-│       └── WASMGC/
+├── out/ (Where all output files are stored)
 ├── Tools/
+│   ├── Decompile.py (Decompiles Minecraft and all of its libraries)
+│   ├── RunRaw.py (Used mostly for testing)
+│   ├── Run.py (Run your Compiled binary)
 │   └── Fetch.py (Fetches Minecraft and libraries)
-├── Patches/
-├── Shims/
-├── Bridges/
 ├── src/
 ├── Downloads/
 ├── build.gradle
 ├── LICENSE
 └── README.md
 ```
+
+# How to do your first modification
+1. Clone the repo!
+2. Fetch Minecraft with ```python Tools/Fetch.py```
+3. Choose a Minecraft version (For this I am using rd-132211 for simplicity)
+4. Decompile it! ```python Tools/Decompile.py``` This will decompile Minecraft for modding and its libraries for referance
+5. Change things. You can either change the code in /src/main/java/ or create a copy of the .java file with wanted modifications in the /src/patches/ at the relative path.
+6. Compile use ```gradle build``` (I don't know if the gradle wrapper works yet so you probably need to install gradle)
+7. Run! ```python Tools/Run.py``` If all went well, a modded Minecraft client will pop up!
+
+# Pull Requests are welcome!
