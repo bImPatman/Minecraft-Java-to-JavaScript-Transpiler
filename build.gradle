@@ -79,6 +79,10 @@ compileJava {
         '--patch-module', 
         'java.desktop=' + file('build/java').absolutePath
     ]
+    options.compilerArgs.addAll([
+        '--patch-module',
+        'java.base=' + file('build/java').absolutePath
+    ])
     options.compilerArgs += ['--add-reads', 'java.desktop=ALL-UNNAMED']
 }
 
