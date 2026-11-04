@@ -74,13 +74,12 @@ tasks.named('compileJava') {
     dependsOn 'copyBridges'
 }
 
-/*sourceSets {
-    main {
-        java {
-            srcDirs = ['src/main/java', 'src/shared/java'] // Replaces or adds paths
-        }
-        resources {
-            srcDir 'src/main/custom-resources' // Appends a directory
-        }
-    }
-}*/
+compileJava {
+    options.compilerArgs += [
+        '--patch-module', 
+        'java.desktop=' + file('build/java').absolutePath
+    ]
+    options.compilerArgs += ['--add-reads', 'java.desktop=ALL-UNNAMED']
+}
+
+copyBridges.mustRunAfter(copyMinecraft)
