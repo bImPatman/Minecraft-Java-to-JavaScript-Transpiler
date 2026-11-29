@@ -36,8 +36,7 @@ sourceSets {
 }
 
 processResources {
-    dependsOn 'copyMinecraft'
-    dependsOn 'copyBridges'
+    dependsOn 'copyFiles'
     exclude '**/*.java'
 }
 
@@ -47,43 +46,39 @@ teavm {
     }
     js {
         addedToWebApp = true
+        obfuscated = false
 
         // this is also optional, default value is <project name>.js
         targetFileName = "game.js"
     }
     wasmGC {
+        debugInformation = true
         addedToWebApp = true
+        obfuscated = false
 
         // this is also optional, default value is <project name>.wasm
         targetFileName = "game.wasm"
     }
 }
 
-tasks.register('copyMinecraft', Copy) {
-    from 'src/main/java/'
+tasks.register('copyFiles', Sync) {
+    from 'src/main/patches/', 'src/main/java/'
     into layout.buildDirectory.dir('java/')
-}
 
-tasks.register('copyBridges', Copy) {
-    from 'src/main/patches/'
-    into layout.buildDirectory.dir('java/')
-}
-
-tasks.named('compileJava') {
-    dependsOn 'copyMinecraft'
-    dependsOn 'copyBridges'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
 compileJava {
     options.compilerArgs += [
         '--patch-module', 
-        'java.desktop=' + file('build/java').absolutePath
+        'java.desktop=' + [
+                file('build/java').absolutePath,
+                file('src/main/patches').absolutePath
+        ].join(File.pathSeparator)
     ]
-    options.compilerArgs.addAll([
-        '--patch-module',
-        'java.base=' + file('build/java').absolutePath
-    ])
     options.compilerArgs += ['--add-reads', 'java.desktop=ALL-UNNAMED']
+    options.compilerArgs += ['--add-reads', 'java.base=ALL-UNNAMED']
+    options.compilerArgs << '-Xmaxerrs' << '10000'
 }
 
-copyBridges.mustRunAfter(copyMinecraft)
+compileJava.mustRunAfter(copyFiles)
