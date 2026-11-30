@@ -1,7 +1,7 @@
 plugins {
     id 'java'
     id 'application'
-    id "org.teavm" version "0.16.0"
+    id "org.teavm" version "0.17.0"
 }
 
 repositories {
@@ -69,15 +69,6 @@ tasks.register('copyFiles', Sync) {
 }
 
 compileJava {
-    options.compilerArgs += [
-        '--patch-module', 
-        'java.desktop=' + [
-                file('build/java').absolutePath,
-                file('src/main/patches').absolutePath
-        ].join(File.pathSeparator)
-    ]
-    options.compilerArgs += ['--add-reads', 'java.desktop=ALL-UNNAMED']
-    options.compilerArgs += ['--add-reads', 'java.base=ALL-UNNAMED']
     options.compilerArgs << '-Xmaxerrs' << '10000'
 }
 
